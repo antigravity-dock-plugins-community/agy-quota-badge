@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Quota Badge Settings</title>
+  <style>
+    :root {
+      --badge-icon: #5c6675;
+      --badge-icon-hover: #1d242f;
+      --badge-track: rgba(26, 33, 44, 0.14);
+      --badge-track-hover: rgba(26, 33, 44, 0.24);
+      --badge-zero-track: rgba(158, 102, 78, 0.22);
+      --badge-fill: #588276;
+      --badge-fill-hover: #466e62;
+      --badge-fill-wk: #588276;
+      --badge-fill-wk-hover: #466e62;
+      --badge-low: #b87b59;
+      --badge-low-hover: #9f6342;
+      --stage-bg: #15171c;
+      --stage-text: #eef2f7;
+      --stage-muted: rgba(238, 242, 247, 0.62);
+      --stage-border: rgba(238, 242, 247, 0.12);
+      --stage-composer-bg: rgba(255, 255, 255, 0.045);
+      --stage-pill-bg: rgba(255, 255, 255, 0.07);
+      --tip-bg: rgba(22, 25, 31, 0.95);
+      --tip-border: rgba(255, 255, 255, 0.13);
+      --tip-text: #f1f4f8;
+      --tip-sub: rgba(241, 244, 248, 0.64);
+      --tip-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--text-primary, #1B1E24);
+      font-family: var(--font-sans, "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .settings-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 2px 0 8px;
+    }
+
+    .card {
+      background: var(--bg-surface, #FFFFFF);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary, #1B1E24);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted, #666D7A);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--bg-subtle, #F1F3F6);
+      color: var(--text-muted, #666D7A);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+
+    .tag-pill--active {
+      background: var(--accent-soft, rgba(16, 185, 129, 0.14));
+      color: var(--accent, #10B981);
+      border-color: transparent;
+    }
+
+    /* Live Preview Stage */
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline, #E8EAEF);
+    }
+
+    .ctrl-inline {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted, #666D7A);
+      margin-right: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      background: var(--bg-surface-soft, #FAFBFD);
+      color: var(--text-muted, #666D7A);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--border-strong, #D2D7E0);
+      color: var(--text-primary, #1B1E24);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary-bg, #1B1E24);
+      color: var(--primary-text, #FFFFFF);
+      border-color: var(--primary-bg, #1B1E24);
+    }
+
+    .bg-swatch {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong, #D2D7E0);
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      transition: transform 130ms ease;
+    }
+
+    .bg-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .bg-swatch[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset: -3.5px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent, #10B981);
+    }
+
+    .preview-stage {
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--stage-bg);
+      color: var(--stage-text);
+      border: 1px solid var(--stage-border);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    @media (max-width: 680px) {
+      .preview-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mock-composer {
+      border-radius: 12px;
+      background: var(--stage-composer-bg);
+      border: 1px solid var(--stage-border);
+      padding: 11px 12px 9px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mock-prompt {
+      font-size: 12.5px;
+      color: var(--stage-muted);
+      user-select: none;
+    }
+
+    .mock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mock-bar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mock-model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--stage-pill-bg);
+      color: var(--stage-text);
+      font-size: 12px;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .mock-model-pill svg {
+      width: 11px;
+      height: 11px;
+      opacity: 0.65;
+    }
+
+    .mock-send {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--stage-pill-bg);
+      color: var(--stage-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .zoom-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--stage-composer-bg);
+      border: 1px solid var(--stage-border);
+    }
+
+    .zoom-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zoom-caption {
+      font-size: 11px;
+      color: var(--stage-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quota Badge SVG (exact replica of runtime badge.css) */
+    .quota-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: 0;
+      position: relative;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .quota-badge--zoom {
+      width: 68px;
+      height: 68px;
+    }
+
+    .quota-badge svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .arc-group,
+    .argon-group,
+    .center-group {
+      cursor: pointer;
+      transform-box: view-box;
+      transform-origin: 14px 14px;
+      transition: transform 155ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .arc-track,
+    .arc-fill,
+    .argon-dot,
+    .center-icon {
+      transition:
+        stroke 155ms ease,
+        fill 155ms ease,
+        color 155ms ease,
+        stroke-width 155ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .arc-group:hover,
+    .arc-group.is-hovered,
+    .argon-group:hover,
+    .argon-group.is-hovered {
+      transform: scale(1.09);
+    }
+
+    .center-group:hover,
+    .center-group.is-hovered {
+      transform: scale(1.10);
+    }
+
+    .arc-track {
+      fill: none;
+      stroke: var(--badge-track);
+      stroke-width: 1.65;
+      stroke-linecap: round;
+    }
+
+    .arc-track--zero {
+      stroke: var(--badge-zero-track);
+    }
+
+    .arc-group:hover .arc-track,
+    .arc-group.is-hovered .arc-track {
+      stroke: var(--badge-track-hover);
+      stroke-width: 1.85;
+    }
+
+    .arc-fill {
+      fill: none;
+      stroke: var(--badge-fill);
+      stroke-width: 1.65;
+      stroke-linecap: round;
+    }
+
+    .arc-fill--wk {
+      stroke: var(--badge-fill-wk);
+    }
+
+    .arc-fill--low {
+      stroke: var(--badge-low);
+    }
+
+    .arc-group:hover .arc-fill,
+    .arc-group.is-hovered .arc-fill {
+      stroke: var(--badge-fill-hover);
+      stroke-width: 1.9;
+    }
+
+    .arc-group:hover .arc-fill--wk,
+    .arc-group.is-hovered .arc-fill--wk {
+      stroke: var(--badge-fill-wk-hover);
+    }
+
+    .arc-group:hover .arc-fill--low,
+    .arc-group.is-hovered .arc-fill--low {
+      stroke: var(--badge-low-hover);
+    }
+
+    .arc-hit,
+    .argon-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 7.5;
+      stroke-linecap: butt;
+      pointer-events: stroke;
+      outline: none;
+    }
+
+    .center-icon {
+      color: var(--badge-icon);
+      pointer-events: none;
+    }
+
+    .center-group:hover .center-icon,
+    .center-group.is-hovered .center-icon {
+      color: var(--badge-icon-hover);
+    }
+
+    .center-hit {
+      fill: transparent;
+      stroke: none;
+      pointer-events: all;
+      outline: none;
+    }
+
+    .argon-dot {
+      fill: var(--badge-icon);
+    }
+
+    .argon-group:hover .argon-dot,
+    .argon-group.is-hovered .argon-dot {
+      fill: var(--badge-icon-hover);
+    }
+
+    /* Palette Grid */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+    }
+
+    .palette-card {
+      appearance: none;
+      text-align: left;
+      font-family: inherit;
+      background: var(--bg-surface-soft, #FAFBFD);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+    }
+
+    .palette-card:hover {
+      border-color: var(--border-strong, #D2D7E0);
+      background: var(--bg-row-hover, #F8F9FC);
+    }
+
+    .palette-card[aria-checked="true"] {
+      border-color: var(--accent, #10B981);
+      background: var(--accent-soft, rgba(16, 185, 129, 0.14));
+      box-shadow: 0 0 0 1px var(--accent, #10B981);
+    }
+
+    .palette-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .palette-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .palette-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary, #1B1E24);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .palette-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .palette-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+    }
+
+    .palette-desc {
+      font-size: 11.5px;
+      color: var(--text-muted, #666D7A);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .palette-mini-preview {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+
+    /* Custom Colors Section */
+    .custom-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .color-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-surface-soft, #FAFBFD);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+
+    .color-field-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .color-field-label strong {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary, #1B1E24);
+    }
+
+    .color-field-label code {
+      font-family: var(--font-mono, monospace);
+      font-size: 11px;
+      color: var(--text-muted, #666D7A);
+    }
+
+    .color-field input[type="color"] {
+      width: 30px;
+      height: 26px;
+      border: 1px solid var(--border-strong, #D2D7E0);
+      border-radius: 6px;
+      background: transparent;
+      padding: 1px;
+      cursor: pointer;
+    }
+
+    /* Footer Bar */
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-surface, #FFFFFF);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: var(--text-muted, #666D7A);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent, #10B981);
+    }
+
+    .btn-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      background: var(--bg-surface-soft, #FAFBFD);
+      color: var(--text-primary, #1B1E24);
+      transition: all 140ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong, #D2D7E0);
+      background: var(--bg-hover, #E8ECF1);
+    }
+
+    .btn--primary {
+      background: var(--primary-bg, #1B1E24);
+      color: var(--primary-text, #FFFFFF);
+      border-color: var(--primary-bg, #1B1E24);
+    }
+
+    .btn--primary:hover:not(:disabled) {
+      background: var(--primary-hover, #2D323B);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Floating Tooltip inside settings preview */
+    .quota-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 200;
+      pointer-events: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      box-shadow: var(--tip-shadow);
+      color: var(--tip-text);
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0);
+      transition: opacity 110ms ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quota-tooltip.is-visible {
+      opacity: 1;
+    }
+
+    .quota-tooltip-line1 {
+      font-weight: 500;
+    }
+
+    .quota-tooltip-line2 {
+      font-size: 11px;
+      color: var(--tip-sub);
+    }
+  </style>
+</head>
+<body>
+  <main class="settings-wrap">
+    <!-- 1. 实时交互预览卡片 -->
+    <section class="card" aria-label="圆标实时预览">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            <span>圆标实景与几何预览</span>
+            <span class="tag-pill tag-pill--active" id="active-palette-pill">雾茶青</span>
+          </h2>
+          <p class="card-desc">点击下方配色方案可在此处实时预览，确认后点击右下角「保存并立即应用」即可在 Antigravity 中生效；支持移入上下弧、中心图标与 Argon 三点体验悬停反馈。</p>
+        </div>
+      </div>
+
+      <div class="preview-toolbar">
+        <div class="ctrl-inline" id="preview-model-group">
+          <span class="ctrl-label">预览模型</span>
+          <button type="button" class="seg-btn" data-model="gemini" aria-pressed="true">Gemini 4 Hydrogen</button>
+          <button type="button" class="seg-btn" data-model="claude" aria-pressed="false">Claude 4.5 / GPT</button>
+          <button type="button" class="seg-btn" data-model="argon" aria-pressed="false">Pro Argon</button>
+        </div>
+
+        <div class="ctrl-inline" id="preview-bg-group">
+          <span class="ctrl-label">预览画布</span>
+          <button type="button" class="bg-swatch" data-bg="#15171C" title="AGY 深色 #15171C" style="background:#15171C" aria-pressed="true"></button>
+          <button type="button" class="bg-swatch" data-bg="#0D1117" title="深墨 #0D1117" style="background:#0D1117" aria-pressed="false"></button>
+          <button type="button" class="bg-swatch" data-bg="#15202E" title="午夜蓝 #15202E" style="background:#15202E" aria-pressed="false"></button>
+          <button type="button" class="bg-swatch" data-bg="#F7F8FA" title="AGY 浅色 #F7F8FA" style="background:#F7F8FA" aria-pressed="false"></button>
+          <button type="button" class="bg-swatch" data-bg="#F2EEE6" title="暖纸 #F2EEE6" style="background:#F2EEE6" aria-pressed="false"></button>
+          <button type="button" class="bg-swatch" data-bg="#E5ECE7" title="浅鼠尾草 #E5ECE7" style="background:#E5ECE7" aria-pressed="false"></button>
+        </div>
+      </div>
+
+      <div class="preview-stage" id="preview-stage">
+        <div class="mock-composer">
+          <div class="mock-prompt">Ask Antigravity anything, or type / for commands…</div>
+          <div class="mock-bar">
+            <div class="mock-bar-left">
+              <div class="mock-model-pill">
+                <span id="mock-model-name">Gemini 4 Hydrogen</span>
+                <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div id="preview-live-28" class="quota-badge" aria-label="28px 真实尺寸预览"></div>
+            </div>
+            <span class="mock-send" aria-hidden="true">↑</span>
+          </div>
+        </div>
+
+        <div class="zoom-showcase">
+          <div class="zoom-item">
+            <div id="preview-zoom-normal" class="quota-badge quota-badge--zoom"></div>
+            <span class="zoom-caption">常规额度 (88% / 76%)</span>
+          </div>
+          <div class="zoom-item">
+            <div id="preview-zoom-low" class="quota-badge quota-badge--zoom"></div>
+            <span class="zoom-caption">低额警示 (14% / 18%)</span>
+          </div>
+          <div class="zoom-item">
+            <div id="preview-zoom-argon" class="quota-badge quota-badge--zoom"></div>
+            <span class="zoom-caption">Pro Argon (92%)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 低饱和色系（原型经典方案） -->
+    <section class="card" aria-label="低饱和色系方案">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            <span>低饱和色系 · 温润通透</span>
+            <span class="tag-pill">原型内置 5 款</span>
+          </h2>
+          <p class="card-desc">源自交互原型的莫兰迪低饱和调色，融入输入框不抢视觉焦点，长时编码温和耐看。</p>
+        </div>
+      </div>
+      <div class="palette-grid" id="low-palette-grid" role="radiogroup" aria-label="低饱和配色方案"></div>
+    </section>
+
+    <!-- 3. 高饱和色系（鲜明醒目方案） -->
+    <section class="card" aria-label="高饱和色系方案">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            <span>高饱和色系 · 鲜明醒目</span>
+            <span class="tag-pill">高对比度 5 款</span>
+          </h2>
+          <p class="card-desc">更高明度与色度对比，在小尺寸 28 px 下依然一眼可辨余量状态与双周期差异。</p>
+        </div>
+      </div>
+      <div class="palette-grid" id="high-palette-grid" role="radiogroup" aria-label="高饱和配色方案"></div>
+    </section>
+
+    <!-- 4. 自定义配色 -->
+    <section class="card" aria-label="自定义配色方案">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            <span>自定义色板</span>
+            <span class="tag-pill">自由混色</span>
+          </h2>
+          <p class="card-desc">自由指定 5 小时上弧、周额度下弧与低额度（≤25%）警示色，自动计算浅色/深色背景自适应过渡。</p>
+        </div>
+        <button type="button" class="btn" id="use-custom-btn">启用自定义配色</button>
+      </div>
+
+      <div class="custom-row">
+        <label class="color-field">
+          <span class="color-field-label">
+            <strong>5 小时额度（上弧）</strong>
+            <code id="hex-fill">#38bdf8</code>
+          </span>
+          <input type="color" id="picker-fill" value="#38bdf8" aria-label="5 小时额度颜色" />
+        </label>
+        <label class="color-field">
+          <span class="color-field-label">
+            <strong>周额度（下弧）</strong>
+            <code id="hex-wk">#a78bfa</code>
+          </span>
+          <input type="color" id="picker-wk" value="#a78bfa" aria-label="周额度颜色" />
+        </label>
+        <label class="color-field">
+          <span class="color-field-label">
+            <strong>低额度警示（≤25%）</strong>
+            <code id="hex-low">#fb7185</code>
+          </span>
+          <input type="color" id="picker-low" value="#fb7185" aria-label="低额度警示颜色" />
+        </label>
+      </div>
+    </section>
+
+    <!-- 5. 额度刷新频率 -->
+    <section class="card" aria-label="额度刷新频率">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            <span>额度刷新频率</span>
+            <span class="tag-pill" id="active-refresh-pill">均衡实时</span>
+          </h2>
+          <p class="card-desc">选择原生额度的主动轮询与生成后补刷节流间隔（仅在 Antigravity 窗口可见时运行，后台自动暂停）。</p>
+        </div>
+      </div>
+      <div class="palette-grid" id="refresh-mode-grid" role="radiogroup" aria-label="额度刷新频率模式"></div>
+    </section>
+
+    <!-- 6. 底部状态与重置栏 -->
+    <footer class="footer-bar">
+      <div class="status-text">
+        <span class="status-dot" id="save-status-dot"></span>
+        <span id="save-status-text">修改配色或刷新频率后，点击右侧「保存并立即应用」后生效</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="reset-btn">恢复默认</button>
+        <button type="button" class="btn btn--primary" id="save-btn">保存并立即应用</button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="quota-tooltip" id="quota-tooltip" role="tooltip" aria-hidden="true">
+    <div class="quota-tooltip-line1" id="tip-l1"></div>
+    <div class="quota-tooltip-line2" id="tip-l2"></div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const PALETTES = {
+        sage: {
+          id: "sage",
+          name: "雾茶青（默认）",
+          category: "low",
+          desc: "温润鼠尾草青，柔和沉静",
+          dots: ["#8eb2a6", "#cf9a7c"],
+          light: { fill: "#588276", fillHover: "#466e62", wk: "#588276", wkHover: "#466e62", low: "#b87b59", lowHover: "#9f6342" },
+          dark:  { fill: "#8eb2a6", fillHover: "#a6c9bd", wk: "#8eb2a6", wkHover: "#a6c9bd", low: "#cf9a7c", lowHover: "#e0ad90" }
+        },
+        slate: {
+          id: "slate",
+          name: "微醺暮蓝",
+          category: "low",
+          desc: "雾感灰蓝，清冷克制",
+          dots: ["#8ba7c7", "#cfa27e"],
+          light: { fill: "#587599", fillHover: "#466183", wk: "#587599", wkHover: "#466183", low: "#b57f58", lowHover: "#9c6742" },
+          dark:  { fill: "#8ba7c7", fillHover: "#a5bfe0", wk: "#8ba7c7", wkHover: "#a5bfe0", low: "#cfa27e", lowHover: "#e2b693" }
+        },
+        stone: {
+          id: "stone",
+          name: "燕麦素灰",
+          category: "low",
+          desc: "中性暖灰石色，极简无感",
+          dots: ["#aba79e", "#cc9378"],
+          light: { fill: "#706c64", fillHover: "#57534c", wk: "#706c64", wkHover: "#57534c", low: "#ae6f54", lowHover: "#94583f" },
+          dark:  { fill: "#aba79e", fillHover: "#c4c0b6", wk: "#aba79e", wkHover: "#c4c0b6", low: "#cc9378", lowHover: "#dfa68b" }
+        },
+        lavender: {
+          id: "lavender",
+          name: "薄藤灰紫",
+          category: "low",
+          desc: "经典淡雅灰紫，轻盈柔和",
+          dots: ["#a89cc2", "#cf9782"],
+          light: { fill: "#746894", fillHover: "#5d527d", wk: "#746894", wkHover: "#5d527d", low: "#b2745d", lowHover: "#985c46" },
+          dark:  { fill: "#a89cc2", fillHover: "#bfb4d9", wk: "#a89cc2", wkHover: "#bfb4d9", low: "#cf9782", lowHover: "#e2ab96" }
+        },
+        duo: {
+          id: "duo",
+          name: "5h / 周双色微区分",
+          category: "low",
+          desc: "上弧雾青、下弧暮紫，双周期区分",
+          dots: ["#8bb3ac", "#98a1c4"],
+          light: { fill: "#537f78", fillHover: "#416b64", wk: "#677099", wkHover: "#535c83", low: "#b87b59", lowHover: "#9f6342" },
+          dark:  { fill: "#8bb3ac", fillHover: "#a4cbc4", wk: "#98a1c4", wkHover: "#b1bae0", low: "#cf9a7c", lowHover: "#e0ad90" }
+        },
+        emerald: {
+          id: "emerald",
+          name: "翡翠极光",
+          category: "high",
+          desc: "高饱和翠绿配鲜明琥珀橙警示",
+          dots: ["#10b981", "#f97316"],
+          light: { fill: "#059669", fillHover: "#047857", wk: "#059669", wkHover: "#047857", low: "#ea580c", lowHover: "#c2410c" },
+          dark:  { fill: "#10b981", fillHover: "#34d399", wk: "#10b981", wkHover: "#34d399", low: "#fb923c", lowHover: "#fdba74" }
+        },
+        ocean: {
+          id: "ocean",
+          name: "电光青蓝",
+          category: "high",
+          desc: "高亮科技蓝配玫红低额警示",
+          dots: ["#0ea5e9", "#f43f5e"],
+          light: { fill: "#0284c7", fillHover: "#0369a1", wk: "#0284c7", wkHover: "#0369a1", low: "#e11d48", lowHover: "#be123c" },
+          dark:  { fill: "#38bdf8", fillHover: "#7dd3fc", wk: "#38bdf8", wkHover: "#7dd3fc", low: "#fb7185", lowHover: "#fda4af" }
+        },
+        violet: {
+          id: "violet",
+          name: "星耀电紫",
+          category: "high",
+          desc: "高饱和霓虹紫，深浅背景对比凌厉",
+          dots: ["#8b5cf6", "#f59e0b"],
+          light: { fill: "#7c3aed", fillHover: "#6d28d9", wk: "#7c3aed", wkHover: "#6d28d9", low: "#d97706", lowHover: "#b45309" },
+          dark:  { fill: "#a78bfa", fillHover: "#c4b5fd", wk: "#a78bfa", wkHover: "#c4b5fd", low: "#fbbf24", lowHover: "#fde68a" }
+        },
+        amber: {
+          id: "amber",
+          name: "流金琥珀",
+          category: "high",
+          desc: "暖调高饱和金橙配绯红低额警示",
+          dots: ["#f59e0b", "#ef4444"],
+          light: { fill: "#d97706", fillHover: "#b45309", wk: "#d97706", wkHover: "#b45309", low: "#dc2626", lowHover: "#991b1b" },
+          dark:  { fill: "#fbbf24", fillHover: "#fde047", wk: "#fbbf24", wkHover: "#fde047", low: "#f87171", lowHover: "#fca5a5" }
+        },
+        "neon-duo": {
+          id: "neon-duo",
+          name: "霓虹双色（5h / 周）",
+          category: "high",
+          desc: "5h 电光青 + 周额度星耀紫双色",
+          dots: ["#06b6d4", "#a855f7"],
+          light: { fill: "#0891b2", fillHover: "#0e7490", wk: "#9333ea", wkHover: "#7e22ce", low: "#e11d48", lowHover: "#be123c" },
+          dark:  { fill: "#22d3ee", fillHover: "#67e8f9", wk: "#c084fc", wkHover: "#d8b4fe", low: "#fb7185", lowHover: "#fda4af" }
+        }
+      };
+
+      const REFRESH_MODES = {
+        realtime: {
+          id: "realtime",
+          name: "实时优先",
+          desc: "生成中每 8 秒 · 空闲每 20 秒 · 冷却 3 秒"
+        },
+        balanced: {
+          id: "balanced",
+          name: "均衡实时（默认）",
+          desc: "生成中每 12 秒 · 空闲每 30 秒 · 冷却 5 秒"
+        },
+        eco: {
+          id: "eco",
+          name: "省流模式",
+          desc: "仅生成结束与切回前台刷新 · 冷却 60 秒"
+        }
+      };
+
+      const DEFAULT_SETTINGS = {
+        palette: "sage",
+        refreshMode: "balanced",
+        customColors: {
+          fill: "#38bdf8",
+          wk: "#a78bfa",
+          low: "#fb7185"
+        }
+      };
+
+      const state = {
+        palette: DEFAULT_SETTINGS.palette,
+        refreshMode: DEFAULT_SETTINGS.refreshMode,
+        customColors: { ...DEFAULT_SETTINGS.customColors },
+        previewModel: "gemini",
+        previewBg: "#15171C",
+        saving: false
+      };
+
+      const R = 11.0;
+      const CX = 14;
+      const CY = 14;
+      const TOP_START = -197;
+      const TOP_END = 17;
+      const BOT_START = 39;
+      const BOT_END = 141;
+
+      function polar(deg, r = R) {
+        const rad = (deg * Math.PI) / 180;
+        return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)];
+      }
+
+      function describeArc(startDeg, endDeg, r = R) {
+        const sweep = endDeg - startDeg;
+        if (sweep <= 0.01) return "";
+        const [x1, y1] = polar(startDeg, r);
+        const [x2, y2] = polar(endDeg, r);
+        const largeArc = sweep > 180 ? 1 : 0;
+        return `M ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)}`;
+      }
+
+      function parseHex(hex) {
+        const clean = String(hex || "#15171c").replace("#", "");
+        const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+        const n = parseInt(full, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function mixHex(bgHex, fgHex, ratio) {
+        const [br, bg, bb] = parseHex(bgHex);
+        const [fr, fg, fb] = parseHex(fgHex);
+        const r = Math.round(br + (fr - br) * ratio);
+        const g = Math.round(bg + (fg - bg) * ratio);
+        const b = Math.round(bb + (fb - bb) * ratio);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function hexLuminance(hex) {
+        const [r8, g8, b8] = parseHex(hex);
+        const toLinear = (c) => {
+          const s = c / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * toLinear(r8) + 0.7152 * toLinear(g8) + 0.0722 * toLinear(b8);
+      }
+
+      function shiftHexBrightness(hex, amount) {
+        const [r0, g0, b0] = parseHex(hex);
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        return "#" + [clamp(r0 + amount), clamp(g0 + amount), clamp(b0 + amount)]
+          .map((v) => v.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      function buildCustomPalette(custom = {}) {
+        const fillDark = custom.fill || "#38bdf8";
+        const wkDark = custom.wk || fillDark;
+        const lowDark = custom.low || "#fb7185";
+        const fillLight = shiftHexBrightness(fillDark, -42);
+        const wkLight = shiftHexBrightness(wkDark, -42);
+        const lowLight = shiftHexBrightness(lowDark, -38);
+        return {
+          id: "custom",
+          name: "自定义配色",
+          category: "custom",
+          desc: "自定义 5h、周额度与低额度警示色",
+          dots: [fillDark, wkDark],
+          light: {
+            fill: fillLight,
+            fillHover: shiftHexBrightness(fillLight, -20),
+            wk: wkLight,
+            wkHover: shiftHexBrightness(wkLight, -20),
+            low: lowLight,
+            lowHover: shiftHexBrightness(lowLight, -22)
+          },
+          dark: {
+            fill: fillDark,
+            fillHover: shiftHexBrightness(fillDark, 24),
+            wk: wkDark,
+            wkHover: shiftHexBrightness(wkDark, 24),
+            low: lowDark,
+            lowHover: shiftHexBrightness(lowDark, 24)
+          }
+        };
+      }
+
+      function getActivePalette() {
+        if (state.palette === "custom") {
+          return buildCustomPalette(state.customColors);
+        }
+        return PALETTES[state.palette] || PALETTES.sage;
+      }
+
+      function buildClaudeGptPath() {
+        const lines = [];
+        const tilt = 15;
+        const rHex = 1.92;
+        for (let k = 0; k < 6; k++) {
+          const aCurr = ((tilt + k * 60) * Math.PI) / 180;
+          const aPrev = ((tilt + (k - 1) * 60) * Math.PI) / 180;
+          const x0 = CX + rHex * Math.cos(aPrev);
+          const y0 = CY + rHex * Math.sin(aPrev);
+          const xv = CX + rHex * Math.cos(aCurr);
+          const yv = CY + rHex * Math.sin(aCurr);
+          const dx = (xv - x0) / rHex;
+          const dy = (yv - y0) / rHex;
+          const ext = k % 2 === 0 ? 3.55 : 2.55;
+          const x1 = xv + dx * ext;
+          const y1 = yv + dy * ext;
+          lines.push(
+            `<line x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}" stroke="currentColor" stroke-width="1.08" stroke-linecap="round" />`
+          );
+        }
+        return lines.join("");
+      }
+
+      const CLAUDE_GPT_SVG = buildClaudeGptPath();
+
+      function renderBadgeSVG(spec) {
+        const buildArc = (kind, startDeg, endDeg, pct, label, reset) => {
+          const clamped = Math.max(0, Math.min(100, pct));
+          const isZero = clamped === 0;
+          const isLow = clamped > 0 && clamped <= 25;
+          const trackD = describeArc(startDeg, endDeg);
+          const fillEnd = startDeg + ((endDeg - startDeg) * clamped) / 100;
+          const fillD = isZero ? "" : describeArc(startDeg, fillEnd);
+          const hitD = describeArc(startDeg + 1.5, endDeg - 1.5);
+          const tipL1 = `${label}剩余 ${clamped}%`;
+          const tipL2 = `Resets in ${reset}`;
+          const fillCls = ["arc-fill", kind === "bottom" ? "arc-fill--wk" : "", isLow ? "arc-fill--low" : ""]
+            .filter(Boolean)
+            .join(" ");
+          return `
+            <g class="arc-group arc-group--${kind}" data-tip-l1="${tipL1}" data-tip-l2="${tipL2}">
+              <path class="arc-track ${isZero ? "arc-track--zero" : ""}" d="${trackD}" />
+              ${fillD ? `<path class="${fillCls}" d="${fillD}" />` : ""}
+              <path class="arc-hit" tabindex="0" role="button" aria-label="${tipL1}，${tipL2}" d="${hitD}" />
+            </g>
+          `;
+        };
+
+        const topArc = buildArc("top", TOP_START, TOP_END, spec.topPct, spec.topLabel, spec.topReset);
+        const botArc = spec.hasBottomArc
+          ? buildArc("bottom", BOT_START, BOT_END, spec.botPct, "周额度", spec.botReset)
+          : "";
+
+        let argonEmblem = "";
+        if (spec.hasArgonEmblem) {
+          const [rx, ry] = polar(52);
+          const [cx, cy] = polar(90);
+          const [lx, ly] = polar(128);
+          const hitD = describeArc(44, 136);
+          argonEmblem = `
+            <g class="argon-group" data-tip-l1="Gemini Argon" data-tip-l2="独立周额度标识">
+              <circle class="argon-dot" cx="${lx.toFixed(2)}" cy="${ly.toFixed(2)}" r="0.95" />
+              <circle class="argon-dot" cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="1.28" />
+              <circle class="argon-dot" cx="${rx.toFixed(2)}" cy="${ry.toFixed(2)}" r="0.95" />
+              <path class="argon-hit" tabindex="0" role="button" aria-label="Gemini Argon 独立周额度标识" d="${hitD}" />
+            </g>
+          `;
+        }
+
+        const iconInner = spec.groupType === "claude-gpt"
+          ? CLAUDE_GPT_SVG
+          : `<path d="M 14 8.7 Q 14.55 13.45 19.3 14 Q 14.55 14.55 14 19.3 Q 13.45 14.55 8.7 14 Q 13.45 13.45 14 8.7 Z" fill="currentColor" />`;
+
+        return `
+          <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+            ${topArc}
+            ${botArc}
+            ${argonEmblem}
+            <g class="center-group" data-tip-l1="${spec.centerTipL1}" data-tip-l2="${spec.centerTipL2}">
+              <g class="center-icon" aria-hidden="true">${iconInner}</g>
+              <circle class="center-hit" cx="14" cy="14" r="6.1" tabindex="0" role="button" aria-label="${spec.centerTipL1}" />
+            </g>
+          </svg>
+        `;
+      }
+
+      function applyStageTokens() {
+        const root = document.documentElement.style;
+        const hex = state.previewBg;
+        const palObj = getActivePalette();
+        const Y = hexLuminance(hex);
+        const isLight = Y > 0.28;
+        const isMid = Y > 0.11 && Y <= 0.45;
+
+        root.setProperty("--stage-bg", hex);
+        if (isLight) {
+          const pal = palObj.light;
+          root.setProperty("--stage-text", "#1a2029");
+          root.setProperty("--stage-muted", "rgba(26, 32, 41, 0.62)");
+          root.setProperty("--stage-border", "rgba(26, 32, 41, 0.12)");
+          root.setProperty("--stage-composer-bg", "rgba(255, 255, 255, 0.56)");
+          root.setProperty("--stage-pill-bg", "rgba(26, 32, 41, 0.06)");
+          root.setProperty("--badge-icon", mixHex(hex, "#1a212c", isMid ? 0.72 : 0.58));
+          root.setProperty("--badge-icon-hover", mixHex(hex, "#161c24", 0.88));
+          root.setProperty("--badge-track", mixHex(hex, "#1a212c", isMid ? 0.20 : 0.13));
+          root.setProperty("--badge-track-hover", mixHex(hex, "#1a212c", 0.24));
+          root.setProperty("--badge-zero-track", mixHex(hex, "#9e664e", isMid ? 0.28 : 0.21));
+          root.setProperty("--badge-fill", mixHex(hex, pal.fill, 0.80));
+          root.setProperty("--badge-fill-hover", mixHex(hex, pal.fillHover, 0.90));
+          root.setProperty("--badge-fill-wk", mixHex(hex, pal.wk, 0.80));
+          root.setProperty("--badge-fill-wk-hover", mixHex(hex, pal.wkHover, 0.90));
+          root.setProperty("--badge-low", mixHex(hex, pal.low, 0.82));
+          root.setProperty("--badge-low-hover", mixHex(hex, pal.lowHover, 0.92));
+          root.setProperty("--tip-bg", "rgba(255, 255, 255, 0.96)");
+          root.setProperty("--tip-border", "rgba(26, 32, 41, 0.12)");
+          root.setProperty("--tip-text", "#1a2029");
+          root.setProperty("--tip-sub", "rgba(26, 32, 41, 0.62)");
+        } else {
+          const pal = palObj.dark;
+          root.setProperty("--stage-text", "#eef2f7");
+          root.setProperty("--stage-muted", "rgba(238, 242, 247, 0.60)");
+          root.setProperty("--stage-border", "rgba(238, 242, 247, 0.11)");
+          root.setProperty("--stage-composer-bg", "rgba(255, 255, 255, 0.045)");
+          root.setProperty("--stage-pill-bg", "rgba(255, 255, 255, 0.07)");
+          root.setProperty("--badge-icon", mixHex(hex, "#e8eef6", isMid ? 0.78 : 0.68));
+          root.setProperty("--badge-icon-hover", mixHex(hex, "#f5f8fc", 0.94));
+          root.setProperty("--badge-track", mixHex(hex, "#e8eef6", isMid ? 0.21 : 0.14));
+          root.setProperty("--badge-track-hover", mixHex(hex, "#e8eef6", 0.25));
+          root.setProperty("--badge-zero-track", mixHex(hex, "#d69e80", isMid ? 0.30 : 0.22));
+          root.setProperty("--badge-fill", mixHex(hex, pal.fill, 0.86));
+          root.setProperty("--badge-fill-hover", mixHex(hex, pal.fillHover, 0.96));
+          root.setProperty("--badge-fill-wk", mixHex(hex, pal.wk, 0.86));
+          root.setProperty("--badge-fill-wk-hover", mixHex(hex, pal.wkHover, 0.96));
+          root.setProperty("--badge-low", mixHex(hex, pal.low, 0.88));
+          root.setProperty("--badge-low-hover", mixHex(hex, pal.lowHover, 0.96));
+          root.setProperty("--tip-bg", "rgba(22, 25, 31, 0.95)");
+          root.setProperty("--tip-border", "rgba(255, 255, 255, 0.13)");
+          root.setProperty("--tip-text", "#f1f4f8");
+          root.setProperty("--tip-sub", "rgba(241, 244, 248, 0.64)");
+        }
+      }
+
+      // Tooltip logic
+      const tooltipEl = document.getElementById("quota-tooltip");
+      const tipL1El = document.getElementById("tip-l1");
+      const tipL2El = document.getElementById("tip-l2");
+      let activeGroup = null;
+
+      function positionTip(x, y) {
+        const offset = 12;
+        const rect = tooltipEl.getBoundingClientRect();
+        let left = x + offset;
+        let top = y - rect.height - 8;
+        if (left + rect.width > window.innerWidth - 8) left = Math.max(8, x - rect.width - offset);
+        if (top < 8) top = y + offset;
+        tooltipEl.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+      }
+
+      function bindTooltips(container) {
+        container.querySelectorAll(".arc-group, .argon-group, .center-group").forEach((g) => {
+          g.addEventListener("pointerenter", (e) => {
+            activeGroup = g;
+            g.classList.add("is-hovered");
+            tipL1El.textContent = g.dataset.tipL1 || "";
+            tipL2El.textContent = g.dataset.tipL2 || "";
+            tooltipEl.setAttribute("aria-hidden", "false");
+            tooltipEl.classList.add("is-visible");
+            positionTip(e.clientX, e.clientY);
+          });
+          g.addEventListener("pointermove", (e) => {
+            if (activeGroup === g) positionTip(e.clientX, e.clientY);
+          });
+          g.addEventListener("pointerleave", () => {
+            g.classList.remove("is-hovered");
+            if (activeGroup === g) {
+              activeGroup = null;
+              tooltipEl.classList.remove("is-visible");
+              tooltipEl.setAttribute("aria-hidden", "true");
+            }
+          });
+        });
+      }
+
+      function renderMiniBadgeSVG(palObj) {
+        const isDarkHost = document.documentElement.classList.contains("dark");
+        const bgHex = isDarkHost ? "#161A23" : "#F7F8FA";
+        const colors = isDarkHost ? palObj.dark : palObj.light;
+        const trackColor = isDarkHost ? "rgba(232,238,246,0.16)" : "rgba(26,33,44,0.14)";
+        const iconColor = isDarkHost ? "rgba(232,238,246,0.72)" : "rgba(26,33,44,0.62)";
+        const topTrack = describeArc(TOP_START, TOP_END);
+        const topFill = describeArc(TOP_START, TOP_START + 214 * 0.84);
+        const botTrack = describeArc(BOT_START, BOT_END);
+        const botFill = describeArc(BOT_START, BOT_START + 102 * 0.72);
+        return `
+          <div class="palette-mini-preview" style="background:${bgHex}">
+            <svg viewBox="0 0 28 28" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
+              <path d="${topTrack}" fill="none" stroke="${trackColor}" stroke-width="1.75" stroke-linecap="round" />
+              <path d="${topFill}" fill="none" stroke="${colors.fill}" stroke-width="1.75" stroke-linecap="round" />
+              <path d="${botTrack}" fill="none" stroke="${trackColor}" stroke-width="1.75" stroke-linecap="round" />
+              <path d="${botFill}" fill="none" stroke="${colors.wk}" stroke-width="1.75" stroke-linecap="round" />
+              <path d="M 14 8.7 Q 14.55 13.45 19.3 14 Q 14.55 14.55 14 19.3 Q 13.45 14.55 8.7 14 Q 13.45 13.45 14 8.7 Z" fill="${iconColor}" />
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderPaletteCards() {
+        const renderGroup = (category, containerId) => {
+          const container = document.getElementById(containerId);
+          const list = Object.values(PALETTES).filter((p) => p.category === category);
+          container.innerHTML = list.map((p) => {
+            const checked = state.palette === p.id;
+            const dotsHtml = p.dots
+              .map((c) => `<span class="palette-dot" style="background:${c}"></span>`)
+              .join("");
+            return `
+              <button
+                type="button"
+                class="palette-card"
+                role="radio"
+                data-palette-id="${p.id}"
+                aria-checked="${checked}"
+              >
+                <div class="palette-info">
+                  <div class="palette-name-row">
+                    <span class="palette-dots">${dotsHtml}</span>
+                    <span class="palette-name">${p.name}</span>
+                  </div>
+                  <span class="palette-desc">${p.desc}</span>
+                </div>
+                ${renderMiniBadgeSVG(p)}
+              </button>
+            `;
+          }).join("");
+        };
+
+        renderGroup("low", "low-palette-grid");
+        renderGroup("high", "high-palette-grid");
+      }
+
+      function renderPreviewBadges() {
+        applyStageTokens();
+        const activePal = getActivePalette();
+        document.getElementById("active-palette-pill").textContent = activePal.name.replace("（默认）", "");
+
+        const specs = {
+          gemini: {
+            name: "Gemini 4 Hydrogen",
+            groupType: "gemini",
+            centerTipL1: "Gemini 共享额度",
+            centerTipL2: "5 小时与周额度共享池",
+            topLabel: "5 小时额度",
+            topPct: 88,
+            topReset: "3h19m",
+            hasBottomArc: true,
+            botPct: 76,
+            botReset: "6d5h",
+            hasArgonEmblem: false
+          },
+          claude: {
+            name: "Claude 4.5 Sonnet",
+            groupType: "claude-gpt",
+            centerTipL1: "Claude 和 GPT",
+            centerTipL2: "第三方模型共享额度",
+            topLabel: "5 小时额度",
+            topPct: 84,
+            topReset: "2h45m",
+            hasBottomArc: true,
+            botPct: 72,
+            botReset: "5d18h",
+            hasArgonEmblem: false
+          },
+          argon: {
+            name: "Gemini 4 Argon",
+            groupType: "argon-pro",
+            centerTipL1: "Gemini Argon",
+            centerTipL2: "独立周额度（Pro）",
+            topLabel: "周额度",
+            topPct: 92,
+            topReset: "5d14h",
+            hasBottomArc: false,
+            hasArgonEmblem: true
+          }
+        };
+
+        const currentSpec = specs[state.previewModel] || specs.gemini;
+        document.getElementById("mock-model-name").textContent = currentSpec.name;
+
+        const live28 = document.getElementById("preview-live-28");
+        live28.innerHTML = renderBadgeSVG(currentSpec);
+        bindTooltips(live28);
+
+        const zoomNormal = document.getElementById("preview-zoom-normal");
+        zoomNormal.innerHTML = renderBadgeSVG(specs.gemini);
+        bindTooltips(zoomNormal);
+
+        const zoomLow = document.getElementById("preview-zoom-low");
+        zoomLow.innerHTML = renderBadgeSVG({
+          ...specs.claude,
+          topPct: 14,
+          botPct: 18,
+          topReset: "43m",
+          botReset: "1d8h"
+        });
+        bindTooltips(zoomLow);
+
+        const zoomArgon = document.getElementById("preview-zoom-argon");
+        zoomArgon.innerHTML = renderBadgeSVG(specs.argon);
+        bindTooltips(zoomArgon);
+
+        // Sync custom controls
+        document.getElementById("picker-fill").value = state.customColors.fill;
+        document.getElementById("picker-wk").value = state.customColors.wk;
+        document.getElementById("picker-low").value = state.customColors.low;
+        document.getElementById("hex-fill").textContent = state.customColors.fill;
+        document.getElementById("hex-wk").textContent = state.customColors.wk;
+        document.getElementById("hex-low").textContent = state.customColors.low;
+
+        const useCustomBtn = document.getElementById("use-custom-btn");
+        if (state.palette === "custom") {
+          useCustomBtn.textContent = "已启用自定义配色";
+          useCustomBtn.classList.add("btn--primary");
+        } else {
+          useCustomBtn.textContent = "启用自定义配色";
+          useCustomBtn.classList.remove("btn--primary");
+        }
+      }
+
+      function renderRefreshModes() {
+        const container = document.getElementById("refresh-mode-grid");
+        const activeMode = REFRESH_MODES[state.refreshMode] || REFRESH_MODES.balanced;
+        const pill = document.getElementById("active-refresh-pill");
+        if (pill) pill.textContent = activeMode.name.replace("（默认）", "");
+        if (!container) return;
+        container.innerHTML = Object.values(REFRESH_MODES).map((m) => {
+          const checked = activeMode.id === m.id;
+          return `
+            <button
+              type="button"
+              class="palette-card"
+              role="radio"
+              data-refresh-mode="${m.id}"
+              aria-checked="${checked}"
+            >
+              <div class="palette-info">
+                <span class="palette-name">${m.name}</span>
+                <span class="palette-desc">${m.desc}</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        renderPaletteCards();
+        renderRefreshModes();
+        renderPreviewBadges();
+        if (window.AGYPluginSettings && typeof window.AGYPluginSettings.resize === "function") {
+          window.AGYPluginSettings.resize();
+        }
+      }
+
+      function markUnsaved() {
+        const activeName = getActivePalette().name.replace("（默认）", "");
+        const modeName = (REFRESH_MODES[state.refreshMode] || REFRESH_MODES.balanced).name.replace("（默认）", "");
+        const statusEl = document.getElementById("save-status-text");
+        const dotEl = document.getElementById("save-status-dot");
+        if (statusEl) {
+          statusEl.textContent = `已选「${activeName} / ${modeName}」（未保存，点击右侧「保存并立即应用」后生效）`;
+        }
+        if (dotEl) {
+          dotEl.style.background = "var(--warn, #F59E0B)";
+        }
+      }
+
+      async function persistSettings({ silent = false, toastMessage = "" } = {}) {
+        if (state.saving) return;
+        const payload = {
+          palette: state.palette,
+          refreshMode: state.refreshMode,
+          customColors: { ...state.customColors }
+        };
+        const statusEl = document.getElementById("save-status-text");
+        const dotEl = document.getElementById("save-status-dot");
+        const saveBtn = document.getElementById("save-btn");
+        state.saving = true;
+        saveBtn.disabled = true;
+        statusEl.textContent = "正在保存并同步设置…";
+
+        try {
+          if (window.AGYPluginSettings && typeof window.AGYPluginSettings.save === "function") {
+            await window.AGYPluginSettings.save(payload, {
+              restartIfRunning: true,
+              silent: Boolean(silent)
+            });
+            if (toastMessage && silent && typeof window.AGYPluginSettings.toast === "function") {
+              window.AGYPluginSettings.toast(toastMessage, "ok");
+            }
+          }
+          const activeName = getActivePalette().name.replace("（默认）", "");
+          const modeName = (REFRESH_MODES[state.refreshMode] || REFRESH_MODES.balanced).name.replace("（默认）", "");
+          statusEl.textContent = `已保存「${activeName} / ${modeName}」（运行中已自动热重载生效）`;
+          if (dotEl) {
+            dotEl.style.background = "var(--accent, #10B981)";
+          }
+        } catch (err) {
+          statusEl.textContent = "保存失败：" + (err && err.message ? err.message : String(err));
+          if (dotEl) {
+            dotEl.style.background = "var(--danger, #DC2626)";
+          }
+        } finally {
+          state.saving = false;
+          saveBtn.disabled = false;
+        }
+      }
+
+      function applyIncomingSettings(raw) {
+        if (!raw || typeof raw !== "object") return;
+        const key = String(raw.palette || raw.colorScheme || DEFAULT_SETTINGS.palette).trim();
+        state.palette = (key === "custom" || PALETTES[key]) ? key : DEFAULT_SETTINGS.palette;
+        const modeKey = String(raw.refreshMode || DEFAULT_SETTINGS.refreshMode).trim();
+        state.refreshMode = REFRESH_MODES[modeKey] ? modeKey : DEFAULT_SETTINGS.refreshMode;
+        if (raw.customColors && typeof raw.customColors === "object") {
+          state.customColors = {
+            fill: raw.customColors.fill || DEFAULT_SETTINGS.customColors.fill,
+            wk: raw.customColors.wk || DEFAULT_SETTINGS.customColors.wk,
+            low: raw.customColors.low || DEFAULT_SETTINGS.customColors.low
+          };
+        }
+      }
+
+      // Event bindings
+      document.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-palette-id]");
+        if (card) {
+          const nextId = card.getAttribute("data-palette-id");
+          if (nextId && PALETTES[nextId]) {
+            state.palette = nextId;
+            renderAll();
+            markUnsaved();
+          }
+          return;
+        }
+
+        const modeCard = e.target.closest("[data-refresh-mode]");
+        if (modeCard) {
+          const nextMode = modeCard.getAttribute("data-refresh-mode");
+          if (nextMode && REFRESH_MODES[nextMode]) {
+            state.refreshMode = nextMode;
+            renderAll();
+            markUnsaved();
+          }
+          return;
+        }
+
+        const modelBtn = e.target.closest("#preview-model-group [data-model]");
+        if (modelBtn) {
+          state.previewModel = modelBtn.getAttribute("data-model");
+          document.querySelectorAll("#preview-model-group [data-model]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === modelBtn));
+          });
+          renderPreviewBadges();
+          return;
+        }
+
+        const bgBtn = e.target.closest("#preview-bg-group [data-bg]");
+        if (bgBtn) {
+          state.previewBg = bgBtn.getAttribute("data-bg");
+          document.querySelectorAll("#preview-bg-group [data-bg]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === bgBtn));
+          });
+          renderPreviewBadges();
+        }
+      });
+
+      const bindColorPicker = (id, key) => {
+        const input = document.getElementById(id);
+        const onPick = () => {
+          state.customColors[key] = input.value.toLowerCase();
+          state.palette = "custom";
+          renderAll();
+          markUnsaved();
+        };
+        input.addEventListener("input", onPick);
+        input.addEventListener("change", onPick);
+      };
+
+      bindColorPicker("picker-fill", "fill");
+      bindColorPicker("picker-wk", "wk");
+      bindColorPicker("picker-low", "low");
+
+      document.getElementById("use-custom-btn").addEventListener("click", () => {
+        state.palette = "custom";
+        renderAll();
+        markUnsaved();
+      });
+
+      document.getElementById("save-btn").addEventListener("click", () => {
+        void persistSettings({ silent: false });
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        state.palette = DEFAULT_SETTINGS.palette;
+        state.refreshMode = DEFAULT_SETTINGS.refreshMode;
+        state.customColors = { ...DEFAULT_SETTINGS.customColors };
+        renderAll();
+        markUnsaved();
+      });
+
+      // Bridge integration
+      if (window.AGYPluginSettings) {
+        window.AGYPluginSettings.onReady(({ settings, theme }) => {
+          applyIncomingSettings(settings);
+          if (theme === "light") {
+            state.previewBg = "#F7F8FA";
+            document.querySelectorAll("#preview-bg-group [data-bg]").forEach((b) => {
+              b.setAttribute("aria-pressed", String(b.getAttribute("data-bg") === "#F7F8FA"));
+            });
+          }
+          renderAll();
+        });
+        window.AGYPluginSettings.onThemeChange(() => {
+          renderPaletteCards();
+        });
+        if (typeof window.AGYPluginSettings.onChange === "function") {
+          window.AGYPluginSettings.onChange((newSettings) => {
+            applyIncomingSettings(newSettings);
+            renderAll();
+          });
+        }
+      } else {
+        renderAll();
+      }
+    })();
+  </script>
+</body>
+</html>

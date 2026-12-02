@@ -1,0 +1,225 @@
+:host { display: inline-flex; flex: none; vertical-align: middle; }
+    .quota-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: 0;
+      position: relative;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .quota-badge svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    /* Per-arc, center-icon & argon independent hover pop-out */
+    .arc-group,
+    .argon-group,
+    .center-group {
+      cursor: pointer;
+      transform-box: view-box;
+      transform-origin: 14px 14px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .arc-group,
+      .argon-group,
+      .center-group {
+        transition: transform 155ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .arc-track,
+      .arc-fill,
+      .argon-dot,
+      .center-icon {
+        transition:
+          stroke 155ms ease,
+          fill 155ms ease,
+          color 155ms ease,
+          stroke-width 155ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 155ms ease;
+      }
+    }
+
+    .arc-group.is-hovered,
+    .arc-group:hover,
+    .arc-group:focus-within,
+    .argon-group.is-hovered,
+    .argon-group:hover,
+    .argon-group:focus-within {
+      transform: scale(1.09);
+    }
+
+    .center-group.is-hovered,
+    .center-group:hover,
+    .center-group:focus-within {
+      transform: scale(1.10);
+    }
+
+    .arc-track {
+      fill: none;
+      stroke: var(--badge-track);
+      stroke-width: 1.65;
+      stroke-linecap: round;
+    }
+
+    .arc-track--zero {
+      stroke: var(--badge-zero-track);
+    }
+
+    .arc-group:hover .arc-track,
+    .arc-group.is-hovered .arc-track {
+      stroke: var(--badge-track-hover);
+      stroke-width: 1.85;
+    }
+
+    .arc-fill {
+      fill: none;
+      stroke: var(--badge-fill);
+      stroke-width: 1.65;
+      stroke-linecap: round;
+    }
+
+    .arc-fill--wk {
+      stroke: var(--badge-fill-wk);
+    }
+
+    .arc-fill--low {
+      stroke: var(--badge-low);
+    }
+
+    .arc-group:hover .arc-fill,
+    .arc-group.is-hovered .arc-fill {
+      stroke: var(--badge-fill-hover);
+      stroke-width: 1.9;
+    }
+
+    .arc-group:hover .arc-fill--wk,
+    .arc-group.is-hovered .arc-fill--wk {
+      stroke: var(--badge-fill-wk-hover);
+    }
+
+    .arc-group:hover .arc-fill--low,
+    .arc-group.is-hovered .arc-fill--low {
+      stroke: var(--badge-low-hover);
+    }
+
+    .arc-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 7.5;
+      stroke-linecap: butt;
+      pointer-events: stroke;
+      outline: none;
+    }
+
+    .center-icon {
+      color: var(--badge-icon);
+      pointer-events: none;
+    }
+
+    .center-group:hover .center-icon,
+    .center-group.is-hovered .center-icon {
+      color: var(--badge-icon-hover);
+    }
+
+    .center-hit {
+      fill: transparent;
+      stroke: none;
+      pointer-events: all;
+      outline: none;
+    }
+
+    .argon-dot {
+      fill: var(--badge-icon);
+    }
+
+    .argon-group:hover .argon-dot,
+    .argon-group.is-hovered .argon-dot {
+      fill: var(--badge-icon-hover);
+    }
+
+    .argon-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 7.5;
+      stroke-linecap: butt;
+      pointer-events: stroke;
+      outline: none;
+    }
+
+    .quota-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 2147483647;
+      pointer-events: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      box-shadow: var(--tip-shadow);
+      color: var(--tip-text);
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .quota-tooltip {
+        transition: opacity 110ms ease;
+      }
+    }
+
+    .quota-tooltip.is-visible {
+      opacity: 1;
+    }
+
+    .quota-tooltip-line1 {
+      font-weight: 500;
+    }
+
+    .quota-tooltip-line2 {
+      font-size: 11px;
+      color: var(--tip-sub);
+    }
+
+    @media (forced-colors: active) {
+      .arc-track {
+        stroke: GrayText;
+      }
+      .arc-fill {
+        stroke: CanvasText;
+      }
+      .argon-dot {
+        fill: CanvasText;
+      }
+      .center-icon {
+        color: CanvasText;
+      }
+      .arc-group:hover .arc-fill {
+        stroke: Highlight;
+      }
+      .argon-group:hover .argon-dot {
+        fill: Highlight;
+      }
+      .center-group:hover .center-icon {
+        color: Highlight;
+      }
+      .quota-tooltip {
+        background: Canvas;
+        color: CanvasText;
+        border: 1px solid CanvasText;
+      }
+    }

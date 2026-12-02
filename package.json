@@ -1,0 +1,16 @@
+{
+  "name": "agy-quota-badge",
+  "version": "1.2.1",
+  "private": true,
+  "main": "index.js",
+  "author": "HaoAn",
+  "description": "Native Antigravity model quotas beside the model picker with customizable low/high-saturation color palettes.",
+  "hasSettings": true,
+  "settingsEntry": "settings.html",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
