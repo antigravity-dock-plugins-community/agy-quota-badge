@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "agy-quota-badge",
   "name": "Antigravity Quota Badge",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "author": "HaoAn",
   "description": "在模型选择器旁显示 5 小时与周额度，悬停查看原生剩余额度和重置倒计时，支持低饱和/高饱和与自定义配色切换。",
   "homepage": "https://github.com/antigravity-dock-plugins-community/agy-quota-badge",

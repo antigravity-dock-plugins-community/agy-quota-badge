@@ -165,11 +165,16 @@ test('low-saturation prototype palettes, high-saturation palettes, refresh modes
   }
 });
 
-test('injection is a self-contained script with palette and refreshMode embedded', () => {
+test('injection is a self-contained script with palette and refreshMode embedded and supports 44.9.1 DOM', () => {
   const script = injectionScript({ palette: 'neon-duo', refreshMode: 'realtime' });
   assert.doesNotThrow(() => new Script(script));
   assert.match(script, /"palette":"neon-duo"/);
   assert.match(script, /"refreshMode":"realtime"/);
+  assert.match(script, /model-selector-mode-pill/);
+  assert.match(script, /data-model-label/);
+  assert.match(script, /depth < 600/);
+  assert.match(TARGET_CHECK_EXPRESSION, /model-selector-mode-pill/);
+  assert.match(TARGET_CHECK_EXPRESSION, /input-box-bottom-toolbar/);
 });
 
 function createMockCdpHarness({ pages, evaluateProbe, browserSocketRef }) {

@@ -1,5 +1,26 @@
 # Antigravity Quota Badge — Maintenance Log
 
+## [v1.2.2] - 2026-12-13 02:47
+
+### Summary
+- 适配 Antigravity `44.9.1` 输入框底栏与模型选择器重构，修复更新后额度圆标消失的问题：
+  - `lib/renderer.js`：将 `pickSelector` 扩展为同时匹配 `[data-testid="model-selector-trigger"]` 与新版模式预设胶囊 `[data-testid="model-selector-mode-pill"]`（排除弹出菜单内部选项）；新增 `resolveBadgeAnchor()` 自动识别按钮外层单子元素非 flex 包裹层（`<div class="min-w-0">`）并将圆标挂载到外层横向 `flex` 行容器中同排显示；重构 `modelLabel()` 按优先级依次读取 `data-model-label`、`aria-label`、`textContent` 及 React Fiber `boundModelLabel`/`selectedModel` 提示，解决模式预设下仅显示 `Fast`/`Planning` 导致无法匹配模型分组的问题；将 `coreFrom()` React Fiber 向上搜索深度由 `180` 提升至 `600` 并兼容 `memoizedProps?.value?.core`。
+  - `lib/cdp.js`：在 `waitForAntigravityPage()` 中兼容本地 `http:`/`https:` 回环页面，并将 `[data-testid="model-selector-mode-pill"]`、`[data-testid="input-box-bottom-toolbar"]`、`[data-agent-composer-root]` 纳入冷启动就绪探测。
+  - `agy-plugin.json`、`package.json` — 版本号由 `1.2.1` 升级至 `1.2.2`。
+
+### Files Changed
+- `lib/renderer.js` — 兼容 `model-selector-mode-pill`、新增 `resolveBadgeAnchor()` 同排锚点挂载、`data-model-label`/Fiber 模型标签解析及 `600` 层 Fiber 上下文查找。
+- `lib/cdp.js` — 兼容本地 `http:`/`https:` 回环地址与 `44.9.1` 底栏/模式胶囊就绪锚点。
+- `agy-plugin.json`、`package.json` — 版本号同步升级至 `1.2.2`。
+- `test/quota.test.js`、`test/browser_smoke.py` — 新增 `44.9.1` 包裹层触发器、`model-selector-mode-pill`、`data-model-label` 及冷启动探测回归测试。
+- `dist/agy-quota-badge-v1.2.2.zip` — 构建 `v1.2.2` 发行包。
+
+### Verification
+- `Get-ChildItem -Path index.js,lib\*.js,test\*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; Write-Output "SYNTAX_OK"` -> `SYNTAX_OK`
+- `npm test` -> 10/10 项全部通过（`fail: 0`, `skipped: 0`）。
+- `python -B test/browser_smoke.py` -> `Browser UI: 28px badge, tooltips, Pro/Ultra, settings.html 10 palettes + 3 refresh modes + cold-start probe passed`。
+- `python -B scripts/package.py` -> `[OK] agy-quota-badge-v1.2.2.zip | v1.2.2 | files=11 | size=37533 | sha256=90acb2f8ebe2a8680e16ef2ea30085ebf34d51dcdd4132185bf1f75230f73d28`。
+
 ## [v1.2.1] - 2026-11-25 11:03
 
 ### Summary

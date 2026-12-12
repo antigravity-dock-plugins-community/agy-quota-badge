@@ -93,7 +93,45 @@ with sync_playwright() as runtime:
     assert saved[-1]["payload"]["palette"] == "neon-duo", saved
     assert saved[-1]["payload"]["refreshMode"] == "realtime", saved
 
-    # Verify cold-start homepage probe waits for delayed model-selector-trigger mount
+    # Verify Antigravity 44.9.1 input-box-bottom-toolbar wrapped trigger + mode-pill + data-model-label
+    v44_page = browser.new_page(viewport={"width": 840, "height": 640})
+    v44_page.on("pageerror", lambda error: errors.append(str(error)))
+    v44_page.set_content("""<meta charset="utf-8"><body style="background:#181c24">
+      <div data-testid="input-box-bottom-toolbar" style="display:flex;align-items:center;justify-content:space-between">
+        <div id="left-row" style="display:flex;align-items:center;gap:4px">
+          <div id="trigger-wrap" class="min-w-0">
+            <button id="t1" data-testid="model-selector-trigger" data-model-label="Fast · Gemini 4 Argon" aria-label="Select model, current: Fast">Fast</button>
+          </div>
+          <button id="t2" data-testid="model-selector-mode-pill" data-mode-id="planning" aria-label="Change Planning model, currently Claude Opus 5.5 (Medium)">Claude Opus 5.5 · Medium</button>
+        </div>
+      </div>
+    </body>""")
+    v44_page.evaluate("""(() => {
+      const ends = new Date(Date.now() + 9000000).toISOString();
+      const quota = (bucketId, value) => ({ bucketId, remaining: { case: 'remainingFraction', value }, resetTime: ends });
+      const service = { async retrieveUserQuotaSummary() {
+        return { response: { groups: [{ buckets: [
+          quota('gemini-5h', 0.72), quota('gemini-weekly', 0.64),
+          quota('3p-5h', 0.45), quota('3p-weekly', 0.80),
+          quota('gemini-argon-wtu-weekly', 0.35),
+        ] }] } };
+      } };
+      for (const id of ['t1', 't2']) {
+        document.getElementById(id).__reactFiber$quota = {
+          dependencies: { firstContext: { memoizedValue: { core: { cloudCodeService: service } } } }
+        };
+      }
+    })()""")
+    v44_page.evaluate(source)
+    v44_badges = v44_page.locator("[data-agy-quota-badge]")
+    v44_badges.nth(1).wait_for(state="attached", timeout=3000)
+    assert v44_badges.count() == 2, v44_badges.count()
+    # First badge must sit outside #trigger-wrap as a sibling in #left-row
+    assert v44_page.locator("#left-row > [data-agy-quota-badge]").count() == 2
+    assert v44_page.locator("#trigger-wrap > [data-agy-quota-badge]").count() == 0
+    v44_page.close()
+
+    # Verify cold-start homepage probe waits for delayed model-selector-mode-pill mount
     ctx = browser.new_context(ignore_https_errors=True)
     cold_page = ctx.new_page()
     cold_page.on("pageerror", lambda error: errors.append(str(error)))
@@ -107,7 +145,7 @@ with sync_playwright() as runtime:
     )
     cold_page.goto("https://127.0.0.1:4444/?project=cold-start")
     cold_page.evaluate(
-        "setTimeout(() => { const b = document.createElement('button'); b.setAttribute('data-testid', 'model-selector-trigger'); document.getElementById('root').appendChild(b); }, 180);"
+        "setTimeout(() => { const b = document.createElement('button'); b.setAttribute('data-testid', 'model-selector-mode-pill'); document.getElementById('root').appendChild(b); }, 180);"
     )
     probe_status = cold_page.evaluate(f"() => {probe_expr}")
     assert probe_status == "ready", probe_status
